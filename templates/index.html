@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>旅行予算管理</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #6dd5fa, #2980b9);
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            margin-bottom: 20px;
+        }
+
+        .total {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: right;
+            margin-bottom: 20px;
+            color: #154360;
+        }
+
+        input, select, button {
+            padding: 12px;
+            margin: 8px 0;
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+        }
+
+        button:hover {
+            background: #2e86c1;
+        }
+
+        .expense-item {
+            background: #e8f8ff;
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 6px solid #5dade2;
+            border-radius: 8px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            margin-top: 10px;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            background: #3498db;
+            color: white;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>✈ 旅行予算管理アプリ</h1>
+
+    <div class="total">合計: {{ total }} 円</div>
+
+    <form action="/add" method="post">
+        <input type="number" name="amount" placeholder="金額" required>
+        <input type="date" name="date" required>
+        <input type="text" name="memo" placeholder="メモ（例：空港で昼ごはん）" required>
+
+        <select name="category" required>
+            <option value="">ジャンルを選択</option>
+            <option value="食事">🍽 食事</option>
+            <option value="交通">🚗 交通</option>
+            <option value="宿泊">🏨 宿泊</option>
+            <option value="観光">🗺 観光</option>
+            <option value="買い物">🛍 買い物</option>
+            <option value="その他">📌 その他</option>
+        </select>
+
+        <button type="submit">追加</button>
+    </form>
+
+    <h2>ジャンルで絞り込み</h2>
+
+    <div class="filter-container" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;"></div>
+        <a class="filter-btn" href="/">すべて</a>
+        <a class="filter-btn" href="/?category=食事">食事</a>
+        <a class="filter-btn" href="/?category=交通">交通</a>
+        <a class="filter-btn" href="/?category=宿泊">宿泊</a>
+        <a class="filter-btn" href="/?category=観光">観光</a>
+        <a class="filter-btn" href="/?category=買い物">買い物</a>
+        <a class="filter-btn" href="/?category=その他">その他</a>
+    </div>
+
+    <h2>ジャンル別合計</h2>
+    <div style="background:#ffffffaa; padding:15px; border-radius:10px; margin-bottom:20px;">
+        {% for cat, amount in category_totals.items() %}
+            <div><strong>{{ cat }}</strong>：{{ amount }} 円</div>
+        {% endfor %}
+    </div>
+
+    <h2>出費一覧</h2>
+
+    {% for item in expenses %}
+        <div class="expense-item">
+            <strong>{{ item.date }}</strong><br>
+            {{ item.amount }} 円<br>
+            メモ: {{ item.memo }}<br>
+            ジャンル: <strong>{{ item.category }}</strong>
+
+            <form action="/delete/{{ loop.index0 }}" method="post">
+                <button class="delete-btn" type="submit">削除</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+
+</body>
+</html>
+/* スマホ最適化 */
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .container {
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .total {
+        font-size: 18px;
+    }
+
+    input, select, button {
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .expense-item {
+        padding: 12px;
+        margin: 10px 0;
+    }
+
+    .filter-btn {
+        padding: 6px 10px;
+        font-size: 14px;
+    }
+
+    /* フィルターボタンを縦並びに */
+    .filter-container {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
